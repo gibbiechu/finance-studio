@@ -1,5 +1,7 @@
 # Finance Studio
 
+[![Research checks](https://github.com/gibbiechu/finance-studio/actions/workflows/test.yml/badge.svg)](https://github.com/gibbiechu/finance-studio/actions/workflows/test.yml)
+
 Ten working research tools share a Python calculation service, an interactive browser interface and reproducible run exports. The main case asks what Apple would have to earn to justify a $342.43 reference price on 23 December 2026.
 
 **[Launch Finance Studio ↗](https://finance-studio-ten-hands-on-models-by-chu-gin-aq3q5qfhv6.openbot.site/)** · [Apple pitch deck](https://finance-studio-ten-hands-on-models-by-chu-gin-aq3q5qfhv6.openbot.site/Apple-Pitch.html) · [All ten guides](https://finance-studio-ten-hands-on-models-by-chu-gin-aq3q5qfhv6.openbot.site/Walkthroughs.html)
@@ -14,13 +16,13 @@ The hosted demo runs through **23 January 2027**. For a lasting copy, [download 
 
 **For a presentation**, download and open Apple-Pitch.html or Walkthroughs.html in a browser. The first is a six-slide case with speaker notes. The second is the full handbook. Both open offline.
 
-**On macOS with Python 3.11**, run Start Studio.command from this directory. The launcher installs the pinned libraries in a project-local virtual environment on first use, starts a loopback-only service on a free port and opens the browser. Keep the terminal open. Ctrl+C stops the server. For a shell launch without browser automation use the following command.
+**On macOS with Python 3.11**, open Terminal in the extracted folder and run `bash "Start Studio.command"`. The launcher installs the pinned libraries in a project-local virtual environment on first use, starts a loopback-only service on a free port and opens the browser. Keep the terminal open. Ctrl+C stops the server. To start the service without opening a browser, use the following command.
 
 ```bash
 bash "Start Studio.command" --no-browser
 ```
 
-**Manual setup** from the extracted directory with CPython 3.11, tested on macOS. On Windows substitute .venv\Scripts\python.exe for .venv/bin/python. Other platforms have not been verified.
+**Manual setup** from the extracted directory with CPython 3.11, tested on macOS. On Windows substitute .venv\Scripts\python.exe for .venv/bin/python. The automated checks also run on Ubuntu. Windows has not been verified.
 
 ```bash
 python3 -m venv .venv
@@ -61,7 +63,7 @@ No sign-in, market API key or network connection is needed after installation. T
 curl -X POST http://127.0.0.1:PORT/api/run/dcf -H 'Content-Type: application/json' -d '{"wacc":7.0}'
 ```
 
-## Engineering
+## Backend and exports
 
 - The interface in static/ reads the same validation rules the server uses in catalog.py. Inputs are typed and bounded. Each run generates server-side calculations, chart series, detailed rows, explanatory notes and diagnostics. Browser code handles presentation.
 - GET /api/models lists model IDs, defaults and input ranges. POST /api/run/dcf with a JSON body such as `{"wacc":7.0}` runs a scenario. Replace dcf with another ID. Extra fields are rejected. GET /api/history lists the latest 30 distinct results. GET /api/results/{id} retrieves the entire run. Append ?fmt=csv for the primary table. GET /api/pitch/{id} downloads a thesis deck for thesis runs.
