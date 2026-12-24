@@ -1,0 +1,12 @@
+{
+ "company":"Apple Inc.", "symbol":"AAPL", "units":"USD millions, shares in millions",
+ "fiscal_year_end":"2026-09-26", "products":355533, "services":123301,
+ "product_cost":215874, "service_cost":29358, "research":45765, "sga":29774,
+ "reported_ebit":158063, "previous_services":109158, "previous_products":307003,
+ "cash":36305, "securities_current":20417, "securities_long":80213,
+ "commercial_paper":1997,"debt_current":9906,"debt_long":68208,
+ "shares":14532.182, "shares_date":"2026-10-23","reported_tax_rate":0.17,
+ "price":342.43, "price_date":"2026-12-23",
+ "filing":"https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+ "price_source":"https://investor.apple.com/stock-price/default.aspx"
+}

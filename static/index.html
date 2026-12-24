@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Finance Studio | Chu Gin Nie</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/main.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <strong><i></i>Finance Studio</strong><span>CHU GIN NIE</span
+      ><select id="history" aria-label="Saved runs">
+        <option>Saved runs</option>
+      </select>
+    </header>
+    <div class="layout">
+      <nav id="models" aria-label="Research models"></nav>
+      <main>
+        <div class="row">
+          <small id="source"></small
+          ><a id="guide" target="_blank" rel="noopener">Walkthrough ↗</a>
+        </div>
+        <h1 id="title">Connecting to the research engine…</h1>
+        <div class="desk">
+          <aside>
+            <div class="row">
+              <h2>Assumptions</h2>
+              <button id="reset">Reset</button>
+            </div>
+            <form id="controls">
+              <div id="inputs"></div>
+              <button id="run">Run model</button>
+            </form>
+            <p id="status" role="status"></p>
+          </aside>
+          <section id="results" hidden>
+            <div id="metrics"></div>
+            <article>
+              <div class="row">
+                <h2 id="chartTitle"></h2>
+                <div id="legend"></div>
+              </div>
+              <div id="plot"></div>
+              <div id="pointer"></div>
+            </article>
+            <p id="note"></p>
+            <div id="actions" class="row">
+              <button id="link"></button><a id="csv">Export CSV</a
+              ><a id="json" download>Run JSON</a><span id="stamp"></span>
+            </div>
+            <div id="feature"></div>
+            <details>
+              <summary id="rowsTitle"></summary>
+              <div class="scroll" id="rows"></div>
+            </details>
+            <details>
+              <summary>Calculations and checks</summary>
+              <div id="details"></div>
+            </details>
+          </section>
+        </div>
+        <footer>
+          Historical research and simulations. No order routing. AI-assisted
+          build. Results stay on this computer.
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

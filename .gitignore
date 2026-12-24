@@ -1,0 +1,9 @@
+.venv/
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+candidate/
+candidate-treasury.json
+~$*.xlsx

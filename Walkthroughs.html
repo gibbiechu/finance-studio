@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance Studio | Model walkthroughs</title><style>:root {
+  background: #f7f7f2;
+  color: #142f3b;
+  font:
+    17px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+main {
+  max-width: 790px;
+  margin: 4vh auto;
+  padding: 0 5vw 5vw;
+}
+header {
+  font: 600 12px/1.6 monospace;
+  letter-spacing: 0.1em;
+  color: #006958;
+}
+a {
+  color: #006958;
+  text-underline-offset: 3px;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+h2 {
+  margin-top: 1.5em;
+}
+pre {
+  padding: 16px;
+  background: #e5ede8;
+  overflow: auto;
+}
+li {
+  margin-bottom: 10px;
+}
+nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+article {
+  margin-top: 26px;
+  border-top: 1px solid #bccfca;
+}
+article p:first-of-type {
+  font-size: 1.12em;
+}
+article h1 {
+  margin-top: 30px;
+}
+@media print {
+  article {
+    break-before: page;
+  }
+  body,
+  main {
+    margin: 0;
+    padding: 0;
+  }
+  :root {
+    font-size: 11pt;
+    background: white;
+  }
+  h1 {
+    font-size: 24pt;
+  }
+}
+</style><main><header>CHU GIN NIE &nbsp; / &nbsp; FINANCE STUDIO</header><h1>Ten models, explained</h1><p>Each chapter includes an interview opening, the assumptions, a live experiment and the hardest question to defend. All amounts are in US dollars. These are AI-assisted educational case studies.</p><nav><a href="#dcf">Apple DCF</a> <a href="#thesis">Investment thesis</a> <a href="#options">Options surface</a> <a href="#monte">Monte Carlo</a> <a href="#pairs">Statistical arbitrage</a> <a href="#book">Order book</a> <a href="#lbo">Leveraged buyout</a> <a href="#merger">Merger model</a> <a href="#rates">Rates backtest</a> <a href="#offer">Kellanova deal</a> </nav><article id="dcf"><h1>01 / Apple discounted cash flow</h1>
+<p><strong>Interview opening.</strong> The question is whether Apple's mix shift toward Services can support a $342.43 reference price. The base case yields $226.27 per share. Keeping the other inputs fixed, Services needs to grow about 25.2% a year for five years to match that price. That is a conditional hurdle. Several assumptions could move together.</p>
+<h2>Rebuild it on paper</h2>
+<ol>
+<li>Start with the FY2026 filing. All money figures below are USD millions. Product sales of 355,533 less costs of 215,874 give 139,659 gross profit. Services sales of 123,301 less costs of 29,358 give 93,943. Subtract R&amp;D of 45,765 and selling and administrative costs of 29,774. The result ties to reported operating income of 158,063.</li>
+<li>Sales grow separately at 6% and 13% for five years. The first year reaches 376,864.98 and 139,330.13. From year six, growth fades in equal steps to 3% by year ten. Hold product gross margin constant. Transition Services margin by the selected number of percentage points and operating costs toward 16% of sales over five years.</li>
+<li>Apply an assumed 18% tax to operating income to estimate after-tax operating profit (NOPAT). The business needs capital to grow. Each $3 of additional revenue consumes $1 of net investment. That proxy includes working capital and net fixed investment. Do not subtract depreciation or capex again. First-year free cash flow to the firm (FCFF) is 129,020.51.</li>
+<li>Discount ten annual cash flows to fiscal year end at 8.5%. For year eleven, multiply year-ten NOPAT by 1.03, then keep 88% as cash flow. The remaining 12% equals 3% stable growth divided by 25% return on incremental capital. Divide that cash flow by 8.5% less 3%, then discount ten years. The terminal value supplies 61.78% of operating value.</li>
+<li>Roll the operating value forward 88 days to 23 December 2026. Add cash and securities of 136,935 less commercial paper and term debt of 80,111. Divide equity value by 14,532.182 million October basic shares. The model holds net cash fixed during the stub. It does not separately price options, future buybacks or minimum operating cash.</li>
+<li>The reverse calculation brackets annual Services growth between −10% and 50% and finds a root for model value less the reference. An out-of-range result means this interval failed to bracket a solution.</li>
+</ol>
+<h2>Show the sensitivity</h2>
+<p>Set cost of capital to 7%, then run. The value rises to $311.79 and required Services growth falls to 15.8%. Set stable growth to 3.5% as well and the output reaches about $341.90. These are deliberately chosen sensitivities. The 8.5% default is an analyst assumption, not an independently estimated capital cost. A defensible next step would estimate debt and equity costs with dated inputs.</p>
+<p><strong>If challenged on circular reasoning.</strong> The reference price only sets the reverse valuation target and comparison. Change the reference and check that intrinsic value stays the same. Open the calculation table and export the ten rows. The PV column is at fiscal year end, before the 88-day adjustment.</p>
+<p>Source files are data/apple.json and models/equity.py. Tests in tests/test_deals.py cover the balance sheet bridge, sensitivity center and inverse solution.</p>
+<p><a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm">Apple FY2026 10-K, pp. 32 and 34 and cover</a> · <a href="https://investor.apple.com/stock-price/default.aspx">Stock price history</a> · <a href="https://pages.stern.nyu.edu/~adamodar/pdfiles/eqnotes/valpacket1spr24.pdf">Damodaran valuation notes</a></p></article><article id="thesis"><h1>02 / Apple investment committee pitch</h1>
+<p><strong>One-minute investment thesis, 23 December 2026.</strong> At $342.43, I would pass under the base assumptions. Services is an exceptional business. It accounts for about 26% of sales and 40% of gross profit. It also earned a 76.2% gross margin against 39.3% for products. The valuation issue is how long that advantage can compound. At an 8.5% discount rate and 6% product growth, the reference price requires five years of approximately 25% Services growth. The latest fiscal year delivered about 13%. My base case is $226, with scenarios from roughly $162 to $327. A lower required return is the most credible challenge to this conclusion.</p>
+<h2>Present the six slides</h2>
+<ol>
+<li><strong>Decision.</strong> Give the price, date and the condition behind the stance. The app uses a discretionary 15% band around the reference. Below the band it says Pass, within it Watch, above it Investigate upside. These labels are a discussion framework.</li>
+<li><strong>Business quality.</strong> Divide Services gross profit of $93.94B by total gross profit of $233.60B. A high gross margin helps mix, but shared expenses still matter.</li>
+<li><strong>The market hurdle.</strong> Describe the reverse DCF. If asked whether the market really forecasts 25.2%, say no. This is one solution with other variables fixed.</li>
+<li><strong>Range.</strong> The bear reduces five-year product growth by three points, Services growth by four and Services gross margin by three, and adds 75 basis points to the discount rate. The bull reverses all four changes. Neither has an assigned probability.</li>
+<li><strong>Counterargument.</strong> Try 7% WACC and 3.5% terminal growth in the linked DCF. Value nearly matches the quote even without faster Services growth. A 7.5% discount rate plus 9% product growth, 17% Services growth and three extra points of Services margin gives $345.81. The conclusion can reverse. Explain the business evidence you would require before using those assumptions.</li>
+<li><strong>What to watch.</strong> Review the next two quarterly reports for Services growth three points away from the assumption, sustained for two quarters. Rebuild if Services margin falls below 73%. Watch hardware upgrade demand and distribution terms. These are proposed review triggers. No monitoring is scheduled.</li>
+</ol>
+<h2>Demonstrate it</h2>
+<p>Use <strong>Pitch these assumptions</strong> in the DCF. Step through the pitch. <strong>Save slides</strong> produces a portable HTML deck of the selected case. Open it locally, use arrow keys, expand Speaker notes and print from the browser. The bundled Apple-Pitch.html uses defaults. Use <strong>Open matching DCF</strong> to carry edits back. Selecting a sidebar item starts its defaults.</p>
+<p>The code in models/equity.py computes the cases once. pitch.py turns the result into slides. Tests assert that the pitch and DCF agree. See the DCF guide for the 88-day adjustment and reinvestment assumptions. Historical case study only.</p>
+<p><a href="https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm">Financial statements</a> · <a href="https://investor.apple.com/stock-price/default.aspx">Reference close</a></p></article><article id="options"><h1>03 / Options surface and delta hedging</h1>
+<p><strong>Interview opening.</strong> A quoted option premium contains an implied level of risk. I can extract it across strikes and maturities, then ask how much a daily hedge would actually earn or lose under a different volatility assumption.</p>
+<h2>From quotes to hedges</h2>
+<ol>
+<li>This public example uses 126 synthetic BTC option quotes. Run <code>python synthetic_chain.py</code> to rebuild them. For each of six expiries the generator applies a curved volatility smile to 21 strikes and places bid and ask 2% either side of model price. These are controlled inputs for testing the inversion and hedge, with no evidence of real market mispricing. The optional snapshot script collects a separate candidate chain from Deribit for local analysis.</li>
+<li>With zero interest, convert each coin premium into model dollar units by multiplying by its expiry forward. Under Black-76 the call price is F times N(d1) less K times N(d2). Here N is the cumulative normal probability, d1 is log(F/K) divided by volatility times square-root time plus half that volatility-time term, and d2 subtracts the term. Puts follow parity. Solve for volatility with a bracketed root finder at bid, mid and ask. The model is a forward-price approximation for analysis, not inverse BTC collateral accounting.</li>
+<li>Interpolate total variance (volatility squared times time) first along log strike divided by forward and then across expiries. The visible grid shows nearby quotes. The price uses interpolation. No extrapolation. No global static-arbitrage constraints, so bumps can remain.</li>
+<li>Forward delta measures the first-order price change per dollar of forward change. Gamma measures how quickly delta changes. Vega here is per volatility point, theta per calendar day. The server returns all four under Calculations and checks.</li>
+<li>Simulate 2,000 zero-drift lognormal forward paths. Buy the option, offset its delta with futures and rebalance daily. Charge the selected fee on changes in hedge notional and on closing. Final profit includes payoff, hedge gains and fees less premium. The bands are pointwise percentiles.</li>
+</ol>
+<h2>Live demonstration</h2>
+<p>At a hypothetical $48,000 forward, 100% strike and 60 days, the interpolated volatility is about 60.00% and the call costs about $4,646.89. The simulated volatility defaults to 55%. Mean profit is negative. Change fees from 2 bp to zero with the seed unchanged. The loss narrows from about $404 to $371. Fees alone cannot explain it.</p>
+<p><strong>Defend it.</strong> Explain why a long option can lose when realized volatility is lower than implied. An ideal continuous hedge differs from a daily hedge. The model omits jumps, liquidity impact, stochastic skew, basis, settlement mechanics and margin constraints. The mean has sampling error. Repeat with different seeds.</p>
+<p>Inspect models/options.py and tests/test_pricing.py. Tests check parity, all retained midpoints, surface knots, finite-difference Greeks and the effect of fees. snapshot.py documents the public feed and filters. Check data rights before redistributing exchange snapshots.</p>
+<p><a href="https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options">Deribit inverse contract terms</a> · <a href="https://docs.deribit.com/articles/options-data-collection-best-practices">Quote collection</a> · <a href="https://www.optionseducation.org/advancedconcepts/black-scholes-formula">Pricing background</a></p></article><article id="monte"><h1>04 / Portfolio Monte Carlo</h1>
+<p><strong>Interview opening.</strong> If two risk models disagree, I want to know whether it comes from the historical sample, the distribution or the portfolio itself. Here the same two-rate exposure goes through two shock generators.</p>
+<h2>What runs</h2>
+<p>The $100,000 example allocates 40% to a two-year proxy and the rest to a ten-year proxy. The Treasury snapshot ends in 2025. The default uses the final eight calendar years. The inputs are par yields, approximated as zero-coupon yields. That shortcut makes this a scenario exercise.</p>
+<ol>
+<li>Difference consecutive observations in decimal rates. Sample paired changes in circular blocks of five days to retain some short-run clustering. Each block begins at a random historical index. Wrap at the last date if needed.</li>
+<li>Independently simulate zero-mean Gaussian shocks. Factor the empirical covariance matrix into a triangular matrix, then multiply independent normal draws by it. The simulated two rates now move together. The bootstrap retains historical drift while this comparator has zero drift.</li>
+<li>For maturity T, revalue each starting dollar by raising (1 + initial yield / 2) divided by (1 + shocked yield / 2) to 2T. This captures nonlinear sensitivity. Maturities stay fixed, so carry, coupon payments and roll are absent.</li>
+<li>At the horizon sort losses. Value at risk is the 99th percentile. Expected shortfall averages the worst 1% of paths rounded up. Allocate each sleeve's loss on those same paths. The two contributions must sum to the portfolio result.</li>
+</ol>
+<h2>What to show</h2>
+<p>With 10,000 paths, a 20-day horizon and seed 42, historical blocks give about $3,665 VaR and $4,211 expected shortfall. Gaussian VaR is around $3,771. This sample does not support a blanket claim that the bootstrap always gives a larger tail. The chart shows profit, so its lower band corresponds to losses.</p>
+<p>Move the two-year allocation to 100%. VaR falls to about $1,171 and the ten-year tail contribution becomes zero. Shorter bonds are generally less sensitive to equal rate shocks. Change seed and path count to gauge simulation noise. The worst 1% contains only 100 paths by default.</p>
+<p><strong>Challenge.</strong> What would a trading desk need? Bootstrap an actual zero curve, price bond cash flows by payment date, account for carry and validate forecasts on fresh observations. Look at models/markets.py and tests/test_markets.py.</p>
+<p><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives">Treasury yield archives</a> · <a href="https://home.treasury.gov/policy-issues/treasury-borrowing/interest-rate-statistics/treasury-yield-curve-methodology">Curve construction</a></p></article><article id="pairs"><h1>05 / Brent and WTI statistical arbitrage</h1>
+<p><strong>Interview opening.</strong> Two benchmark prices can move together while their difference still drifts. This study looks for a stable relationship, delays execution by one observation and charges trading costs on both legs. The important result is how little survives a cost stress.</p>
+<h2>Research protocol</h2>
+<ol>
+<li>Join EIA Europe Brent and Cushing WTI dollar spot prices on common dates from 2010–25. The result is 3,920 rows. Use levels rather than logs because WTI went negative in 2020. No forward filling. The walk-forward period starts in 2016.</li>
+<li>Every 21 observations fit Brent on an intercept and WTI over the prior 504 observations. Exclude the signal date. The fitted slope is the number of WTI barrels offsetting one Brent barrel. Run the Engle–Granger residual test with a constant and five fixed lags. The null is no cointegration. A p-value no higher than 0.10 and a positive slope permit a new trade. The test assumes integrated series and repeated tests can give false positives.</li>
+<li>Divide the latest residual by the training residual standard deviation to get z. Sell the spread above +2 and buy it below −2, provided the magnitude is below 4. Freeze the slope and intercept for that position. Close after crossing the near-mean threshold, hitting the stop or reaching 30 observations. Liquidate before the final mark.</li>
+<li>The signal on t−1 fills at the next common close t and first earns the change to t+1. One-way costs are dollars per barrel times one plus the absolute hedge ratio. The rows show the latest screen p-value, even if a live position still uses its original hedge.</li>
+</ol>
+<h2>Demonstrate the uncomfortable result</h2>
+<p>With four cents per barrel per leg and side, the 16 round trips produce $16.64 gross and $14.03 net cumulative P&amp;L per Brent barrel. Peak-to-trough drawdown is $11.44. Raise cost to 25 cents. Only about $0.29 remains. This is a unit exposure, not a percentage return. Do not annualize it as a fund track record.</p>
+<p><strong>Why stop here?</strong> The benchmark assessments differ in timing, location and grade. Spot marks cannot be executed as continuous futures. A tradeable version needs synchronized futures quotes, rolls, contract sizes, collateral, funding and slippage. A small sample of trades cannot establish an edge.</p>
+<p>Inspect models/markets.py. The tests alter a future observation, refit from scratch and check the earlier history. They also reconcile charges and check the book ends flat.</p>
+<p><a href="https://www.eia.gov/dnav/pet/hist/rbrted.htm">EIA Brent</a> · <a href="https://www.eia.gov/dnav/pet/hist/rwtcd.htm">EIA WTI</a> · <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.coint.html">Engle–Granger test</a></p>
+<p>Source for the two daily series, U.S. Energy Information Administration, Petroleum &amp; Other Liquids spot prices through December 2025. The aligned sample ends at the last common 2025 observation.</p></article><article id="book"><h1>06 / Limit order book</h1>
+<p><strong>Interview opening.</strong> The engine is a tiny simulated exchange. Given the same messages in the same order, it produces the same trade tape and resting book. The key constraint is that no unit can disappear, trade twice or jump priority.</p>
+<h2>Paste this example into Order instructions</h2>
+<pre><code>BUY A 100 20
+BUY B 100 25
+BUY C 102 10
+REPLACE A 100 15
+SELL Z 99 30
+</code></pre>
+<p>C fills 10 at 102 because it offers the best bid. A fills 15 at 100 before B fills the final 5. Reducing A at the same price kept its queue position. Now replace the fourth line with REPLACE A 100 30. Increasing quantity loses priority, so B fills ahead of A. Prices are integer ticks and sizes are positive whole lots.</p>
+<h2>Command reference</h2>
+<ul>
+<li>BUY or SELL, fresh alphanumeric ID, price, size, then optionally GTC, IOC or FOK.</li>
+<li>GTC rests any remainder until cancelled. IOC immediately discards the remainder. FOK first checks whether the entire quantity can execute and otherwise trades nothing.</li>
+<li>MARKET BUY G 25 consumes available asks in order and cancels a remainder. MARKET SELL works symmetrically.</li>
+<li>CANCEL A removes a live order. REPLACE A 101 30 changes price and size. A new price or larger size forfeits priority. IDs cannot be reused across new orders within a run.</li>
+<li>Each run replays a fresh book of up to 500 commands. A bad line rejects the run and reports its event number.</li>
+</ul>
+<p>The maker is the resting order. The taker trades at the maker's price. Volume-weighted average price divides the sum of fill price times lots by executed lots. Blank chart segments mean one side is empty.</p>
+<h2>What the code guarantees</h2>
+<p>After each event the best bid must sit below the best ask whenever both exist. Submitted lots equal removed lots plus resting lots plus twice executed lots. Every trade consumes both a buy and a sell. Replacements losing priority count as a removal and a new submission. Tests include randomized replays.</p>
+<p><strong>Engineering trade-off.</strong> The Python model sorts the live order IDs on each event, with stable sorting preserving insertion priority. This costs O(n log n) per sort. For higher throughput use price-indexed queues, an order locator, sequence numbers and a durable event journal. It has no exchange connection, latency model, account risk checks or self-trade prevention.</p>
+<p>See models/book.py and tests/test_book.py. <a href="https://www.cmegroup.com/education/articles-and-reports/overview-what-makes-ags-markets-work">CME matching examples</a> show why venue rules matter. This venue implements only price-time priority.</p></article><article id="lbo"><h1>07 / Leveraged buyout</h1>
+<p><strong>Interview opening.</strong> A buyer using debt can boost equity returns, but cash has to cover interest and required principal along the way. This model asks whether the sponsor can reach the exit without a cash shortfall. The example company and financing terms are fictional.</p>
+<h2>Tie the opening balance</h2>
+<p>The business begins with $500M of sales and $100M of EBITDA, earnings before interest, taxes, depreciation and amortization. At 10× EBITDA the enterprise costs $1,000M. The acquisition is cash-free and debt-free. Transaction fees add 2% of price and financing fees add 1.5% of initial debt. Total uses are $1,028.25M.</p>
+<p>The default 5.5× borrowing funds $550M, split $440M senior and $110M junior. Sponsor equity is the remaining $478.25M. All dollar amounts in the schedule are millions.</p>
+<h2>Read the annual cash waterfall</h2>
+<ol>
+<li>Revenue compounds at 5%. The 20% starting EBITDA margin gradually adds two percentage points over five years. Year one revenue is $525M and EBITDA is $107.1M.</li>
+<li>Interest uses opening debt balances. The senior rate is 7%, junior 11.5%, and the revolver costs two points above senior. Interest is paid in cash. Deduct depreciation at 3% of sales and interest to calculate taxable earnings. Apply 25% tax after losses carried forward.</li>
+<li>Deduct capital spending and incremental working capital of 12% of sales growth. Amortize 1% of original senior principal each year, capped by the outstanding balance.</li>
+<li>Draw the $50M revolving facility to cover deficits. If exhausted, the case stops and assumes no equity recovery. Otherwise pay down the revolver first, then sweep 80% of available cash including prior retained balances toward senior and then junior debt. Unused cash earns nothing.</li>
+<li>Exit equity equals final EBITDA times exit multiple, less debt plus cash, floored at zero. Divide by initial equity for MOIC, the money multiple. With no interim distributions, its fifth root less one is the annualized gross return.</li>
+</ol>
+<h2>What to show</h2>
+<p>At an unchanged 10× exit, the example earns 2.21× and 17.22% gross annualized. Turn off the cash sweep. Return falls to 16.91% because the company carries higher interest expense. Then try 9× leverage, 20% senior interest, 15% capex and a −10 point margin change. This case fails in year one.</p>
+<p><strong>What is missing?</strong> No covenant tests, fees on undrawn revolver, interest deductibility caps, management rollover or recovery analysis. An actual acquisition would need lender documents. A modeled shortfall is a liquidity warning, not a legal conclusion.</p>
+<p>Code lives in models/banking.py. Tests reconcile sources and uses, annual cash, debt and exit proceeds. <a href="https://www.wallstreetprep.com/knowledge/basics-of-an-lbo-model/">LBO training reference</a> · <a href="https://www.wallstreetprep.com/knowledge/cash-sweep/">Cash sweeps</a></p></article><article id="merger"><h1>08 / Merger accretion and dilution</h1>
+<p><strong>Interview opening.</strong> A deal can dilute first-year earnings per share even when later savings make it accretive. The test compares the earnings brought in with new interest, lost cash income, purchase accounting and the extra shares issued. The acquisition is fictional.</p>
+<h2>Reconstruct year one</h2>
+<p>All amounts are USD millions, except per-share figures. The target is valued at $1,000M before a 30% premium. The $1,300M equity purchase is financed with 40% stock, $150M cash and $630M debt. At $50 per buyer share the stock portion creates 10.4M shares. The total becomes 110.4M.</p>
+<p>The target has $650M of book net assets. An extra $240M of intangibles creates a $60M deferred tax liability at 25%, assuming zero tax basis in the uplift. Goodwill is $1,300M less $650M less $240M plus $60M, or $470M. The eight-year straight-line amortization reduces annual accounting profit by $30M. The simplified model treats the corresponding deferred tax release within the 25% book tax adjustment.</p>
+<ol>
+<li>Buyer income starts at $300M on 100M shares, or $3.00 standalone EPS. Target income is $60M. These figures are after tax and include existing debt costs.</li>
+<li>The new debt costs $37.8M, cash used loses $6M of interest and intangibles cost $30M in year one. Savings deliver 35% of $35M. The first year absorbs 65% of $50M integration costs.</li>
+<li>After the 25% tax adjustment, total earnings are $289.4625M. Divide by 110.4M shares to obtain about $2.62. The change relative to $3.00 is −12.60%.</li>
+<li>The model grows standalone buyer and target income by 4% and 3%. Savings ramp to 75% then 100%. Integration costs finish after year two. EPS becomes 0.23% accretive in year three.</li>
+</ol>
+<h2>Pitch the decision</h2>
+<p>Increase annual savings to $80M. Year three becomes 9.65% accretive but year one still dilutes. Inspect break_even_synergies in the exported rows. This is the cash saving needed in that year. Divide by the year's realization fraction to obtain the needed full run rate.</p>
+<p><strong>Challenge.</strong> EPS can rise simply because a buyer uses cheap financing. Value creation still depends on the present value of net synergies exceeding the premium and transaction costs. This is a book earnings model. It assumes a full-year close, unchanged debt principal, no refinancing and no issuance fees.</p>
+<p>See models/banking.py and tests/test_deals.py for financing and allocation reconciliations. <a href="https://www.wallstreetprep.com/knowledge/merger-model/">Merger model concepts</a></p></article><article id="rates"><h1>09 / Backtesting Treasury loss limits</h1>
+<p><strong>Interview opening.</strong> A 99% one-day value-at-risk limit is a forecast of a quantile, not the maximum possible loss. On 2,499 test observations, one model missed 21 times and the other 32 times. The ordering depends on how exact ties are handled.</p>
+<h2>What gets measured</h2>
+<p>Long two-year risk and short ten-year risk at $1,000 of price sensitivity per basis point on each side. A one-basis-point narrowing of the ten-year minus two-year curve loses $1,000. Parallel moves cancel to first order.</p>
+<ul>
+<li>Historical simulation takes the 248th ordered loss out of the last 250 by default. No data from the day being predicted enters that limit.</li>
+<li>EWMA, an exponentially weighted moving average, estimates variance with 94% of its old value and 6% of the newest squared loss. Under a zero-mean normal model, multiply the resulting standard deviation by about 2.326 for a 99% limit.</li>
+<li>The first 250 changes initialize variance. Scoring starts in 2016 and continues through 2025. A breach is strictly greater than the forecast. Nineteen additional losses equaled the historical limit. Counting those makes the total 40.</li>
+<li>A quantile loss puts 99 cents of penalty on each dollar over the limit and a cent on each unused dollar. Compare scores on identical dates. Resample paired differences in circular blocks of 20 dates, 2,000 times. The default 95% interval for EWMA minus historical is approximately −$12.53 to +$4.92 in scoring units. That includes zero.</li>
+</ul>
+<h2>Demo and challenge</h2>
+<p>Change decay to 0.90. EWMA reacts faster, yet breaches rise to 38. A large favorable move can raise the variance forecast just like a loss. The historical model is unchanged. Inspect 10 February 2022 in the CSV. The $16,000 loss exceeded both default limits.</p>
+<p>The Kupiec p-values test unconditional breach frequency under independent hits. They do not rule out clustered misses. Treasury rates are rounded and the curve methodology changed in 2021. Carry, funding, hedging costs and nonlinear repricing are omitted. Choose a fresh sample before claiming a general pattern.</p>
+<p>See models/risk.py and models/markets.py. Tests perturb future rates to check forecast timing.</p>
+<p><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives">Treasury archives</a> · <a href="https://www.federalreserve.gov/Pubs/FEDS/2005/200521/200521pap.pdf">Federal Reserve backtesting review</a></p></article><article id="offer"><h1>10 / Mars and Kellanova</h1>
+<p><strong>Interview opening.</strong> I would ask the buyer to substantiate roughly $3.04B in additional present value at the midpoint. Before treating this as an operating target, I would reconcile the discounting convention with the advisers.</p>
+<h2>Follow the deal</h2>
+<p>Mars announced $83.50 per share, or $35.9B in enterprise value. The offer is about 32.6% above the $62.98 closing price on 2 August 2024. The 44% premium quoted in the announcement uses the 30-trading-day volume-weighted average. Start with enterprise value to avoid guessing the diluted share count.</p>
+<p>The valuation date is 30 June 2024. Management's proxy forecasts of unlevered free cash flow are $1,102M, $1,348M, $1,359M and $1,533M. Use only the remaining portion of 2024, initially 50%. Discount the four flows for 0.25, 1, 2 and 3 years. The $4.28B present value is what the explicit period contributes.</p>
+<p>Apply 13× to projected 2027 adjusted EBITDA of $2,741M. Discount 3.5 years at 6.5% to obtain $28.58B. Standalone total is $32.86B. Divide the $35.9B offer less explicit cash flow value by discounted 2027 EBITDA to obtain the multiple required to match the deal, 14.38×.</p>
+<h2>What to demonstrate</h2>
+<p>At 6% and 14×, standalone value is about $35.61B. Set earlier exit to six months. The present value becomes $36.53B, reversing the sign of the gap. This isolates the discount timing on the exit and leaves operating flows unchanged. It is not a change to the actual transaction date.</p>
+<p>Open Kellanova.xlsx for the original formula model. The workbook uses a year-end exit and pro-rates the first year by month. The browser adds independent controls for cash seasonality and exit timing. Workbook changes do not sync to the app.</p>
+<p><strong>Diligence.</strong> Ask for monthly cash conversion, integration outlays and the net tax impact of savings. Do not count synergies both in exit earnings and as a separate asset. This is a simplified historical exercise, not a replication of a fairness opinion.</p>
+<p><a href="https://www.sec.gov/Archives/edgar/data/55067/000119312524226970/d893453ddefm14a.htm">Proxy, p. 54</a> · <a href="https://www.sec.gov/Archives/edgar/data/55067/000119312524200233/d884455dex994.htm">Offer</a> · <a href="https://www.sec.gov/Archives/edgar/data/55067/000119312524240418/d895769d8k.htm">Adviser supplement</a></p></article></main></html>
